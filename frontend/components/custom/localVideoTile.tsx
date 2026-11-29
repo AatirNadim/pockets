@@ -135,7 +135,7 @@ const LocalVideoTile = ({ localVideoRef }: LocalVideoTileProps) => {
         aria-label={isMinimized ? "Expand self video" : "Minimize self video"}
         title={isMinimized ? "Expand self video" : "Minimize self video"}
         className={`absolute bg-white/85 text-stone-700 hover:bg-stone-200/80 dark:bg-stone-800/85 dark:hover:bg-stone-700 dark:text-white transition-colors rounded-xl ${
-          isMinimized ? "top-1.5 right-1.5 size-9" : "top-2 right-2 size-11"
+          isMinimized ? "top-1.5 right-1.5 size-11" : "top-2 right-2 size-11"
         }`}
       >
         {isMinimized ? (

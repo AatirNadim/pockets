@@ -341,7 +341,7 @@ const MessagesContainer = ({ onRequestFile, onCancelDownloads, onCheckAvailabili
                           ? onCancelDownloads(msg.attachments!.map((attachment) => attachment.id))
                           : handleAttachmentAction(msg.attachments!)}
                         className={cn(
-                          "group flex w-full items-center justify-center gap-2 rounded-xl border px-3 py-2 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50",
+                          "group flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border px-3 py-2 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50",
                           isOwnMessage
                             ? "border-white/30 bg-white/15 hover:bg-white/25 focus-visible:ring-white/60 disabled:hover:bg-white/15"
                             : "border-stone-300/80 bg-white/80 text-stone-900 hover:bg-white focus-visible:ring-amber-600 disabled:hover:bg-white/80 dark:border-stone-700 dark:bg-stone-900/70 dark:text-stone-100 dark:hover:bg-stone-900 dark:focus-visible:ring-amber-400 dark:disabled:hover:bg-stone-900/70"

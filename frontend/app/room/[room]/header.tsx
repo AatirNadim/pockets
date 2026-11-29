@@ -43,7 +43,7 @@ const Header = ({ roomId, status, isConnected, isRoomFull, shortcuts, onShortcut
       <div className="flex shrink-0">
         <Button type="button" onClick={copyInvite} variant="secondary" size="icon" className="size-11 rounded-r-none" aria-label={copied ? "Copied" : "Copy invite link"} aria-live="polite">{copied ? <Check size={16} /> : <Copy size={16} />}</Button>
         <DropdownMenu>
-          <DropdownMenuTrigger asChild><Button type="button" variant="secondary" size="icon" className="h-11 w-8 rounded-l-none border-l border-stone-300 dark:border-stone-700" aria-label="More copy options"><ChevronDown size={16} /></Button></DropdownMenuTrigger>
+          <DropdownMenuTrigger asChild><Button type="button" variant="secondary" size="icon" className="size-11 rounded-l-none border-l border-stone-300 dark:border-stone-700" aria-label="More copy options"><ChevronDown size={16} /></Button></DropdownMenuTrigger>
           <DropdownMenuContent align="end"><DropdownMenuItem onSelect={() => void copyValue("id")}>Copy room ID</DropdownMenuItem></DropdownMenuContent>
         </DropdownMenu>
       </div>

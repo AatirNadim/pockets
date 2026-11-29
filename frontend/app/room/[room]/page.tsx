@@ -5,7 +5,8 @@ import { useParams, useRouter } from "next/navigation";
 
 import { useMediaStore } from "@/lib/stores/mediaStore";
 import { useSocket } from "@/lib/hooks/socketHook";
-import { useUserStore } from "@/lib/stores/userStore";
+import { useUserStore, generateRandomUsername } from "@/lib/stores/userStore";
+import { Dices, Mic, MicOff, Video, VideoOff } from "lucide-react";
 import { useJoinRequestStore } from "@/lib/stores/joinRequestStore";
 import { useChatStore } from "@/lib/stores/chatStore";
 import type { Shortcut } from "@/components/custom/keyboardShortcuts";
@@ -59,6 +60,8 @@ export default function Room() {
     setMediaError,
     isMicrophoneMuted,
     isVideoOff,
+    setMicrophoneMuted,
+    setIsVideoOff,
     toggleSpeakerOff,
   } = useMediaStore();
   const toggleShowChat = useChatStore((state) => state.toggleShowChat);
@@ -215,8 +218,27 @@ export default function Room() {
           setNeedsName(false);
           setEntryReady(true);
         }}>
-          <label htmlFor="guest-name" className="text-sm font-medium">Display name</label>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label htmlFor="guest-name" className="text-sm font-medium">Display name</label>
+            <button type="button" onClick={() => setGuestName(generateRandomUsername())} aria-label="Generate random alias" className="inline-flex min-h-11 -my-2 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-amber-700 hover:text-amber-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 dark:text-amber-400 dark:hover:text-amber-300 dark:focus-visible:ring-amber-400">
+              <Dices size={14} aria-hidden="true" /> Randomize
+            </button>
+          </div>
           <input id="guest-name" autoFocus required maxLength={40} autoComplete="nickname" value={guestName} onChange={(event) => setGuestName(event.target.value)} placeholder="e.g. Maya" className="mt-2 h-12 w-full rounded-xl border border-stone-300 bg-white px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-amber-600 dark:border-stone-700 dark:bg-stone-950 dark:focus-visible:ring-amber-400" />
+          <fieldset className="mt-6">
+            <legend className="text-sm font-medium">Join with</legend>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <button type="button" aria-pressed={!isMicrophoneMuted} onClick={() => setMicrophoneMuted(!isMicrophoneMuted)} className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-stone-300 px-3 text-sm font-medium transition-colors hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 dark:border-stone-700 dark:hover:bg-stone-800 dark:focus-visible:ring-amber-400">
+                {isMicrophoneMuted ? <MicOff size={17} aria-hidden="true" /> : <Mic size={17} aria-hidden="true" />}
+                Mic {isMicrophoneMuted ? "off" : "on"}
+              </button>
+              <button type="button" aria-pressed={!isVideoOff} onClick={() => setIsVideoOff(!isVideoOff)} className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-stone-300 px-3 text-sm font-medium transition-colors hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 dark:border-stone-700 dark:hover:bg-stone-800 dark:focus-visible:ring-amber-400">
+                {isVideoOff ? <VideoOff size={17} aria-hidden="true" /> : <Video size={17} aria-hidden="true" />}
+                Camera {isVideoOff ? "off" : "on"}
+              </button>
+            </div>
+            <p className="mt-2 text-xs leading-5 text-stone-600 dark:text-stone-400">You can change these inside the room.</p>
+          </fieldset>
           <div className="mt-6 flex gap-3"><Button type="button" variant="secondary" className="min-h-11 flex-1" onClick={() => router.push("/")}>Cancel</Button><Button type="submit" disabled={!guestName.trim()} className="min-h-11 flex-1 bg-amber-700 text-white hover:bg-amber-800 dark:bg-amber-400 dark:text-stone-950 dark:hover:bg-amber-300">Request to join</Button></div>
         </form>
       </section>

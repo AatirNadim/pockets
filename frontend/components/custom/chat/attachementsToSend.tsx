@@ -31,7 +31,7 @@ const AttachementsToSend = ({
             onClick={() => {
               handleRemoveQueuedFile(entry.id);
             }}
-            className="rounded-full bg-white/80 p-1.5 text-stone-700 transition hover:bg-white hover:text-stone-900 dark:bg-stone-700 dark:text-stone-200 dark:hover:bg-stone-600"
+            className="grid size-11 shrink-0 place-items-center rounded-full bg-white/80 text-stone-700 transition hover:bg-white hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 dark:bg-stone-700 dark:text-stone-200 dark:hover:bg-stone-600 dark:focus-visible:ring-amber-400"
             aria-label={`Remove ${entry.file.name}`}
           >
             <X className="h-3 w-3" />
