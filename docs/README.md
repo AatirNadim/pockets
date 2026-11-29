@@ -42,18 +42,21 @@ sequenceDiagram
     participant G as Guest browser
     H->>S: join-room (host, room ID, user ID)
     S->>S: create room and bind socket session
+    S->>H: room-roster (empty)
     G->>S: join-room (guest, same room ID)
     S->>S: reserve pending slot (active + pending limit is six)
     S->>H: join-request (guest identity and display name)
+    S->>G: join-request (confirmation)
     H->>S: join-request-accepted or join-request-rejected
     alt accepted
         S->>G: join-request-accepted
         S->>G: room-roster (existing active participants)
-        S-->>H: user-joined
-        S-->>G: user-joined (future room members)
+        S->>H: join-request-accepted
+        S-->>H: user-joined (also sent to other active members)
     else rejected
         S->>G: error explaining that the request was declined
         S->>S: remove pending user and session
+        S->>H: join-request-rejected
     end
 ```
 
@@ -76,10 +79,10 @@ sequenceDiagram
     S->>B: ICE candidates
     B->>S: ICE candidates
     S->>A: ICE candidates
-    Note over A,B: Direct peer connection carries audio/video and data channels
+    Note over A,B: WebRTC carries audio/video and data channels, directly or via TURN
 ```
 
-The client starts with public STUN servers. STUN can discover a route through many NATs but does not relay traffic. For stricter networks, configure `TURN_CREDENTIALS_URL` and optionally `TURN_CREDENTIALS_TOKEN` on the Next.js server; the endpoint must return short lived credentials in `{ "iceServers": [...] }` form. TURN is a separately operated service; Pockets fetches its ICE configuration but does not host or relay through a built-in TURN server. If credential retrieval fails, the browser falls back to STUN only. See [frontend configuration](../frontend/README.md#configuration) and [deployment setup](../LOCAL_DEVELOPMENT.md#environment-variables).
+The client starts with public STUN servers. STUN can discover a route through many NATs but does not relay traffic. For stricter networks, configure `TURN_CREDENTIALS_URL` and optionally `TURN_CREDENTIALS_TOKEN` on the Next.js server; the endpoint must return short lived credentials in `{ "iceServers": [...] }` form. TURN is a separately operated service; Pockets fetches its ICE configuration but does not host or relay through a built-in TURN server. If credential retrieval fails, the browser falls back to STUN only. See [frontend configuration](../frontend/README.md#configuration) and [deployment setup](../LOCAL_DEVELOPMENT.md#deployment-and-checks).
 
 ```mermaid
 flowchart LR
@@ -92,7 +95,7 @@ flowchart LR
     Relay --> Traffic
 ```
 
-Each participant connects directly to every other participant. This full mesh is appropriate only for small rooms; the six-person cap is a product and resource boundary, not a guarantee that every device/network can support six simultaneous media peers.
+Each participant establishes a peer connection to every other participant, directly or through a TURN relay. This full mesh is appropriate only for small rooms; the six-person cap is a product and resource boundary, not a guarantee that every device/network can support six simultaneous media peers.
 
 ## Chat and file exchange
 
@@ -124,7 +127,7 @@ For a message with multiple attachments, **Download All** asks the browser to ch
 3. Saves available local files to the selected folder and requests each available remote file separately.
 4. If files are unavailable, offers to send their owner a chat request to attach/re-share them. Files originally shared by the current user must be attached again locally.
 
-The browser’s folder picker and write permissions apply. Files can be saved locally even if a different owner’s availability check fails; the operation is not a transaction across all participants.
+The browser’s folder picker and write permissions apply. If an owner does not respond to the availability check, the action stops before saving. Once saving and transfers begin, the operation is not a transaction across participants.
 
 ### Expiry and cleanup
 
