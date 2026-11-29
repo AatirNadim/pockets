@@ -15,9 +15,12 @@ flowchart TD
     Media -->|No| Notice[Show media notice; continue without unavailable tracks]
     Capture --> Signal[Connect to signaling service over WebSocket or WSS]
     Notice --> Signal
-    Signal --> Admit{Host admits guest?}
-    Admit -->|No| Wait[Wait for admission or show rejection]
-    Admit -->|Yes| Peer[Connect peers using ICE and WebRTC]
+    Signal --> Role{Host or guest?}
+    Role -->|Host| Peer[Connect peers using ICE and WebRTC]
+    Role -->|Guest| Admit{Host admits guest?}
+    Admit -->|Pending| Wait[Wait for admission]
+    Admit -->|Rejected| Rejected[Show rejection]
+    Admit -->|Accepted| Peer
     Peer --> Data[Chat and file data channels]
 ```
 
@@ -86,7 +89,7 @@ Copy `frontend/.env.example` to `frontend/.env.local` for development.
 | `TURN_CREDENTIAL` | Optional static TURN credential paired with `TURN_USERNAME` and `TURN_URLS`. |
 | `TURN_ICE_SERVERS` | Optional JSON string of `RTCIceServer[]` (or `{ "iceServers": [...] }`) validated and returned by `/api/ice`. |
 
-The public STUN list is in `lib/constants.ts`. The `/api/ice` route returns an empty `iceServers` list when no credential endpoint is configured; the client then uses its built-in STUN list. More deployment detail is in [Local development and deployment](../LOCAL_DEVELOPMENT.md).
+The public STUN list is in `lib/constants.ts`. The `/api/ice` route returns an empty `iceServers` list when no ICE configuration is provided; the client then uses its built-in STUN list. More deployment detail is in [Local development and deployment](../LOCAL_DEVELOPMENT.md).
 
 ## Commands
 
@@ -96,5 +99,6 @@ Run at the repository root:
 pnpm dev:frontend
 pnpm --filter pockets-ui typecheck
 pnpm lint
+pnpm test:ui
 pnpm build:frontend
 ```

@@ -20,15 +20,15 @@ The signaling service coordinates room membership and relays WebRTC offers, answ
 
 ## Repository guide
 
-This is a pnpm workspace with four packages:
+This checkout contains three pnpm workspace packages: the frontend, signaling server, and shared protocol. The landing experience is part of the frontend.
 
 | Readme | Covers |
 | --- | --- |
 | [Architecture and feature flows](docs/README.md) | System boundaries, room admission, signaling, media, chat, file transfer, and operating limits |
-| [Landing page](landing/README.md) | Dedicated Next.js product landing page, interactive studio simulation, and bento showcase |
 | [Frontend](frontend/README.md) | Next.js app structure, room lifecycle, browser state, WebRTC, and frontend configuration |
 | [Signaling server](server/README.md) | WebSocket protocol handling, room admission, persistence, lifecycle, and server configuration |
 | [Shared protocol](shared/README.md) | Types and constants shared by the browser and signaling server |
+| [Cloudflare keep-alive](cloudflare/README.md) | Scheduled health checks for the Render signaling service |
 | [Local development and deployment](LOCAL_DEVELOPMENT.md) | Installation, environment variables, HTTPS, Docker Compose, and checks |
 
 ## Quick start
@@ -58,12 +58,14 @@ Run from the repository root:
 | Command | Purpose |
 | --- | --- |
 | `pnpm dev:frontend` | Start Next.js collaboration app in development mode (`localhost:3000`) |
-| `pnpm dev:landing` | Start Next.js landing page in development mode (`localhost:3001`) |
 | `pnpm dev:server` | Start the signaling service with watch mode |
 | `pnpm typecheck` | Typecheck each workspace package |
 | `pnpm lint` | Lint the frontend |
 | `pnpm test` | Run signaling service tests |
-| `pnpm build` | Build shared, server, and frontend packages |
+| `pnpm test:ui` | Run frontend tests |
+| `pnpm build:server` / `pnpm build:frontend` | Build the server or frontend and shared package |
+
+The root `dev:landing`, `build:landing`, and `start:landing` scripts still refer to a missing `landing` package. The root `build` includes `build:landing`, so use the package build commands above for this checkout.
 
 ## Product and deployment boundaries
 
