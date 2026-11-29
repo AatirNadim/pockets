@@ -538,10 +538,11 @@ export const useSocket = () => {
         break;
 
       case "user-joined":
+        if (message.userId === userId) break;
         console.log(
           "a new user has joined the room, creating a peer connection..."
         );
-        if (message.userId !== userId && !useUserStore.getState().remoteUsers[message.userId]) {
+        if (!useUserStore.getState().remoteUsers[message.userId]) {
           toast.info(`${message.userName} joined the room`);
         }
         addRemoteUser(message.userId, message.userName, message.userType);
@@ -568,6 +569,7 @@ export const useSocket = () => {
         break;
 
       case "user-left": {
+        if (message.userId === userId) break;
         const participant = useUserStore.getState().remoteUsers[message.userId];
         handleRemoteUserLeft(message.userId);
         if (participant) toast.info(`${participant.name} left the room`);
@@ -614,7 +616,7 @@ export const useSocket = () => {
         break;
 
       case "join-request":
-        if (userType === UserType.HOST && message.guest) {
+        if (userType === UserType.HOST && message.guest && message.guest.id !== userId) {
           const added = addJoinRequest({
             roomId: message.roomId,
             guestId: message.guest.id,
@@ -1483,7 +1485,7 @@ export const useSocket = () => {
   };
 
   const handleDownloadResponse = (payload: FileDownloadResponse, senderId: string) => {
-    if (!userId || payload.requesterId !== userId || payload.ownerId !== senderId ||
+    if (!userId || senderId === userId || payload.requesterId !== userId || payload.ownerId !== senderId ||
       !Array.isArray(payload.fileIds) || payload.fileIds.length > MAX_QUEUED_FILES) {
       return;
     }
