@@ -1,3 +1,4 @@
+import { Video } from "lucide-react";
 import { ImageResponse } from "next/og";
 
 export const socialCardSize = { width: 1200, height: 630 };
@@ -19,10 +20,7 @@ export function SocialCard() {
       <div style={{ display: "flex", flexDirection: "column", gap: 30, maxWidth: 920 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
           <div style={{ width: 68, height: 68, borderRadius: 18, background: "#A10054", display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <rect x="3" y="6" width="12" height="12" rx="3" fill="#FFF8EC" />
-              <path d="m15 10 5-3v10l-5-3v-4Z" fill="#FFF8EC" />
-            </svg>
+            <Video size={32} color="#FFF8EC" aria-hidden="true" />
           </div>
           <span style={{ fontSize: 32, fontWeight: 700 }}>Pockets</span>
         </div>
